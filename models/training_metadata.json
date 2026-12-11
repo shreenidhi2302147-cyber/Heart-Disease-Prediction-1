@@ -1,0 +1,147 @@
+{
+  "trained_at_utc": "2026-10-30T08:31:32.260316+00:00",
+  "python_version": "3.12.10",
+  "sklearn_version": "1.9.1",
+  "dataset": "dataset\\heart_disease.csv",
+  "features": [
+    "age",
+    "sex",
+    "cp",
+    "trestbps",
+    "chol",
+    "fbs",
+    "restecg",
+    "thalach",
+    "exang",
+    "oldpeak",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "target": "0 = no heart disease, 1 = heart disease (UCI num > 0)",
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratified": true,
+    "n_train": 242,
+    "n_test": 61,
+    "train_class_counts": {
+      "0": 131,
+      "1": 111
+    },
+    "test_class_counts": {
+      "0": 33,
+      "1": 28
+    },
+    "test_indices": [
+      219,
+      271,
+      89,
+      101,
+      67,
+      244,
+      185,
+      233,
+      168,
+      197,
+      137,
+      21,
+      302,
+      187,
+      64,
+      296,
+      23,
+      196,
+      6,
+      300,
+      33,
+      269,
+      113,
+      179,
+      231,
+      277,
+      234,
+      104,
+      3,
+      264,
+      115,
+      286,
+      292,
+      287,
+      100,
+      157,
+      212,
+      66,
+      166,
+      284,
+      92,
+      62,
+      235,
+      213,
+      160,
+      87,
+      282,
+      162,
+      205,
+      186,
+      134,
+      76,
+      131,
+      34,
+      172,
+      270,
+      285,
+      243,
+      94,
+      291,
+      155
+    ]
+  },
+  "cross_validation": {
+    "folds": 5,
+    "shuffle": true,
+    "scoring": "accuracy",
+    "computed_on": "training set only",
+    "results": {
+      "logistic_regression": {
+        "fold_scores": [
+          0.857143,
+          0.816327,
+          0.8125,
+          0.8125,
+          0.833333
+        ],
+        "mean": 0.826361,
+        "std": 0.017211
+      },
+      "random_forest": {
+        "fold_scores": [
+          0.836735,
+          0.816327,
+          0.791667,
+          0.791667,
+          0.8125
+        ],
+        "mean": 0.809779,
+        "std": 0.016929
+      }
+    }
+  },
+  "models": {
+    "logistic_regression": {
+      "file": "logistic_regression.joblib",
+      "pipeline": "SimpleImputer -> StandardScaler -> LogisticRegression",
+      "params": {
+        "max_iter": 1000
+      }
+    },
+    "random_forest": {
+      "file": "random_forest.joblib",
+      "pipeline": "SimpleImputer -> RandomForestClassifier",
+      "params": {
+        "n_estimators": 300,
+        "random_state": 42
+      }
+    }
+  }
+}
