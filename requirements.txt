@@ -1,0 +1,6 @@
+# Python 3.12 recommended; versions compatible with the supplied trained models
+streamlit>=1.40,<2.0
+pandas>=2.0,<4.0
+numpy>=1.26,<3.0
+scikit-learn==1.9.1
+joblib>=1.4,<2.0
