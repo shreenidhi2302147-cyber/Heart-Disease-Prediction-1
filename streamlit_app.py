@@ -1,209 +1,66 @@
 
-import streamlit as st
-import pandas as pd
+from pathlib import Path
 import joblib
-import config
+import pandas as pd
+import streamlit as st
 
-from io import StringIO
-from datetime import datetime
-
-from preprocessing import prepare_data
 from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score,
-    f1_score, roc_auc_score, confusion_matrix
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    roc_auc_score,
+    confusion_matrix
 )
 
-# =========================================================
+import config
+from preprocessing import prepare_data
+
+
+# --------------------------------------------------
 # PAGE CONFIGURATION
-# =========================================================
+# --------------------------------------------------
+
 st.set_page_config(
-    page_title="CardioPred | Heart Health Assessment",
+    page_title="CARDIOPRED",
     page_icon="🫀",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="wide"
 )
 
-# =========================================================
-# WHITE & TEAL THEME
-# =========================================================
+
+# --------------------------------------------------
+# CUSTOM DESIGN
+# --------------------------------------------------
+
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
-}
-
 .stApp {
-    background: #F4FAF9;
-    color: #183B3A;
+    background-color: #f5f7fb;
 }
-
-[data-testid="stHeader"] {
-    background: rgba(244,250,249,0.95);
+.main-title {
+    color: #17365d;
+    font-size: 38px;
+    font-weight: bold;
 }
-
-[data-testid="stSidebar"] {
-    background: #FFFFFF;
-    border-right: 1px solid #DCECE8;
+.subtitle {
+    color: #64748b;
+    font-size: 16px;
 }
-
-[data-testid="stSidebar"] * {
-    color: #214B49;
-}
-
-.block-container {
-    max-width: 1200px;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-}
-
-h1, h2, h3 {
-    color: #174A46 !important;
-    font-weight: 750 !important;
-}
-
-p, label, span {
-    color: #526C69;
-}
-
-.hero {
-    background: linear-gradient(115deg, #E0F5F0, #F4FCFA);
-    border: 1px solid #B9E4D9;
-    padding: 32px;
-    border-radius: 22px;
-    margin-bottom: 24px;
-}
-
-.hero-tag {
-    color: #168B7B;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-
-.hero-title {
-    color: #174A46;
-    font-size: 35px;
-    font-weight: 800;
-    margin: 10px 0;
-}
-
-.hero-sub {
-    color: #55716D;
-    font-size: 15px;
-    line-height: 1.7;
-}
-
-.stat-card {
-    background: #FFFFFF;
-    border: 1px solid #DCECE8;
-    border-radius: 17px;
-    padding: 21px;
-    min-height: 112px;
-    box-shadow: 0 3px 14px rgba(20,80,70,0.04);
-}
-
-.stat-label {
-    color: #718985;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1px;
-}
-
-.stat-value {
-    color: #159987;
-    font-size: 30px;
-    font-weight: 800;
-    margin-top: 7px;
-}
-
-.panel {
-    background: #FFFFFF;
-    border: 1px solid #DCECE8;
-    border-radius: 18px;
-    padding: 23px;
-    margin: 12px 0;
-    box-shadow: 0 3px 14px rgba(20,80,70,0.035);
-}
-
-.step-card {
-    background: #FFFFFF;
-    border: 1px solid #DCECE8;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 16px;
-}
-
-div[data-testid="stForm"] {
-    background: #FFFFFF;
-    border: 1px solid #DCECE8;
-    padding: 22px;
-    border-radius: 18px;
-}
-
-.stButton > button,
-.stFormSubmitButton > button {
-    background: #159987 !important;
-    color: white !important;
-    border: none !important;
-    border-radius: 10px !important;
-    font-weight: 700 !important;
-    min-height: 43px;
-}
-
-.stButton > button:hover,
-.stFormSubmitButton > button:hover {
-    background: #087A6C !important;
-    color: white !important;
-}
-
-[data-testid="stMetric"] {
-    background: #FFFFFF;
-    border: 1px solid #DCECE8;
-    padding: 16px;
-    border-radius: 14px;
-}
-
-[data-testid="stMetricValue"] {
-    color: #159987 !important;
-}
-
-div[data-baseweb="input"] input,
-div[data-baseweb="select"] {
-    background: #FFFFFF;
-}
-
-hr {
-    border-color: #DCECE8;
-}
-
-.footer {
-    text-align: center;
-    color: #829894;
-    font-size: 12px;
-    padding: 20px;
+div.stButton > button {
+    background-color: #17365d;
+    color: white;
+    border-radius: 8px;
+    height: 45px;
+    font-weight: bold;
 }
 </style>
 """, unsafe_allow_html=True)
 
 
-# =========================================================
-# SESSION STATE
-# =========================================================
-if "assessment_step" not in st.session_state:
-    st.session_state.assessment_step = 1
+# --------------------------------------------------
+# LOAD MACHINE LEARNING MODELS
+# --------------------------------------------------
 
-if "prediction_result" not in st.session_state:
-    st.session_state.prediction_result = None
-
-if "patient_values" not in st.session_state:
-    st.session_state.patient_values = None
-
-
-# =========================================================
-# LOAD MODELS
-# =========================================================
 @st.cache_resource
 def load_models():
     return {
@@ -217,190 +74,157 @@ def load_models():
 
 
 @st.cache_data
-def load_evaluation_data():
+def get_test_data():
     X_train, X_test, y_train, y_test = prepare_data()
     return X_test, y_test
 
 
 try:
     models = load_models()
-except Exception as exc:
-    st.error(f"Unable to load model files: {exc}")
+except Exception as e:
+    st.error(f"Model loading error: {e}")
     st.stop()
 
 
-# =========================================================
-# COMMON FUNCTIONS
-# =========================================================
-def hero(title, subtitle, tag="CARDIOPRED | HEART HEALTH"):
-    st.markdown(
-        f"""
-        <div class="hero">
-            <div class="hero-tag">{tag}</div>
-            <div class="hero-title">{title}</div>
-            <div class="hero-sub">{subtitle}</div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+# --------------------------------------------------
+# SESSION STATE INITIALIZATION
+# --------------------------------------------------
+
+defaults = {
+    "page": "Home",
+    "assessment_step": 1,
+    "saved_age": 45,
+    "saved_sex": "Male",
+    "saved_cp": "Typical angina (1)",
+    "saved_trestbps": 120,
+    "saved_chol": 200,
+    "saved_fbs": "No",
+    "saved_restecg": "Normal (0)",
+    "saved_thalach": 150,
+    "saved_exang": "No",
+    "prediction_result": None
+}
+
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
 
 
-def stat_card(label, value):
-    st.markdown(
-        f"""
-        <div class="stat-card">
-            <div class="stat-label">{label}</div>
-            <div class="stat-value">{value}</div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-
-def validate_fields(values):
-    return all(value is not None for value in values)
-
-
-# =========================================================
+# --------------------------------------------------
 # SIDEBAR NAVIGATION
-# =========================================================
-with st.sidebar:
-    st.markdown("## 🫀 CARDIOPRED")
-    st.caption("CLINICAL DATA ANALYTICS")
-    st.divider()
+# --------------------------------------------------
 
-    page = st.radio(
-        "MAIN MENU",
-        [
-            "Home",
-            "Patient Assessment",
-            "Model Analytics",
-            "About Project"
-        ],
-        key="main_navigation"
-    )
+st.sidebar.title("🫀 CARDIOPRED")
+st.sidebar.caption("CLINICAL DATA ANALYTICS")
 
-    st.divider()
-    st.markdown("**PROJECT DETAILS**")
-    st.caption("UCI Cleveland Dataset")
-    st.caption("13 Clinical Attributes")
-    st.caption("2 ML Algorithms")
+page = st.sidebar.radio(
+    "Navigation",
+    [
+        "Home",
+        "Patient Assessment",
+        "Model Analytics",
+        "About Project"
+    ]
+)
 
 
-# =========================================================
+# --------------------------------------------------
 # HOME PAGE
-# =========================================================
+# --------------------------------------------------
+
 if page == "Home":
 
-    hero(
-        "Heart Disease Prediction",
-        "A machine learning application for analysing clinical attributes "
-        "and generating experimental classification results."
+    st.markdown(
+        '<p class="main-title">🫀 CARDIOPRED</p>',
+        unsafe_allow_html=True
     )
 
-    c1, c2, c3 = st.columns(3)
+    st.markdown(
+        '<p class="subtitle">Heart Disease Prediction Using Clinical Data</p>',
+        unsafe_allow_html=True
+    )
 
-    with c1:
-        stat_card("DATASET RECORDS", "303")
+    st.divider()
 
-    with c2:
-        stat_card("CLINICAL FEATURES", "13")
+    st.subheader("Welcome to CARDIOPRED")
 
-    with c3:
-        stat_card("ML ALGORITHMS", "02")
+    st.write("""
+    CARDIOPRED is a machine learning-based application
+    designed to analyse clinical patient information and
+    predict the presence or absence of heart disease.
+    """)
 
-    st.markdown("## Welcome to CardioPred")
+    col1, col2, col3 = st.columns(3)
 
-    left, right = st.columns(2)
+    with col1:
+        st.metric("Dataset", "UCI Cleveland")
 
-    with left:
-        st.markdown("""
-        <div class="panel">
-            <h3>🩺 Patient Assessment</h3>
-            <p>Enter clinical information through a simple
-            step-by-step assessment.</p>
-        </div>
-        """, unsafe_allow_html=True)
+    with col2:
+        st.metric("Clinical Attributes", "13")
 
-        if st.button("Start Patient Assessment", use_container_width=True):
-            st.session_state.assessment_step = 1
-            st.session_state.prediction_result = None
-            st.session_state.patient_values = None
-            st.session_state.main_navigation = "Patient Assessment"
-            st.rerun()
+    with col3:
+        st.metric("ML Algorithms", "2")
 
-    with right:
-        st.markdown("""
-        <div class="panel">
-            <h3>📊 Model Analytics</h3>
-            <p>Explore the evaluation metrics and compare
-            the two trained machine learning algorithms.</p>
-        </div>
-        """, unsafe_allow_html=True)
+    st.divider()
 
-        if st.button("View Model Analytics", use_container_width=True):
-            st.session_state.main_navigation = "Model Analytics"
-            st.rerun()
+    st.subheader("Project Features")
 
-    st.markdown("## Machine Learning Models")
+    st.markdown("""
+    - Patient Clinical Assessment
+    - Heart Disease Prediction
+    - Logistic Regression Algorithm
+    - Random Forest Algorithm
+    - Model Performance Analysis
+    - Confusion Matrix Visualization
+    """)
 
-    m1, m2 = st.columns(2)
-
-    with m1:
-        st.markdown("""
-        <div class="panel">
-            <h3>Logistic Regression</h3>
-            <p>An interpretable classification baseline using
-            imputation and standard scaling.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with m2:
-        st.markdown("""
-        <div class="panel">
-            <h3>Random Forest</h3>
-            <p>An ensemble learning algorithm using
-            300 decision trees.</p>
-        </div>
-        """, unsafe_allow_html=True)
+    if st.button("Start Patient Assessment"):
+        st.session_state.assessment_step = 1
+        st.session_state.prediction_result = None
+        st.rerun()
 
 
-# =========================================================
-# PATIENT ASSESSMENT - STEP 1
-# =========================================================
+# --------------------------------------------------
+# PATIENT ASSESSMENT PAGE
+# --------------------------------------------------
+
 elif page == "Patient Assessment":
 
-    hero(
-        "Patient Assessment",
-        "Complete the following three steps to enter clinical details."
+    st.title("Patient Assessment")
+
+    st.write(
+        "Enter the clinical details to predict heart disease."
     )
 
     step = st.session_state.assessment_step
 
     st.progress(step / 3)
+
     st.caption(f"STEP {step} OF 3")
+
+    # ==============================================
+    # STEP 1 - BASIC INFORMATION
+    # ==============================================
 
     if step == 1:
 
-        st.markdown("## Step 1 – Basic Information")
+        st.subheader("Step 1 – Basic Information")
 
-        with st.form("step_one_form"):
+        with st.form("step1_form"):
 
             age = st.number_input(
-                "Age (years)",
+                "Age",
                 min_value=29,
                 max_value=77,
-                value=None,
-                placeholder="Enter patient age",
-                key="patient_age"
+                value=int(st.session_state.saved_age)
             )
 
             sex = st.selectbox(
                 "Sex",
-                ["Female", "Male"],
-                index=None,
-                placeholder="Select sex",
-                key="patient_sex"
+                ["Male", "Female"],
+                index=["Male", "Female"].index(
+                    st.session_state.saved_sex
+                )
             )
 
             cp = st.selectbox(
@@ -411,57 +235,58 @@ elif page == "Patient Assessment":
                     "Non-anginal pain (3)",
                     "Asymptomatic (4)"
                 ],
-                index=None,
-                placeholder="Select chest pain type",
-                key="patient_cp"
+                index=[
+                    "Typical angina (1)",
+                    "Atypical angina (2)",
+                    "Non-anginal pain (3)",
+                    "Asymptomatic (4)"
+                ].index(st.session_state.saved_cp)
             )
 
             next_step = st.form_submit_button(
-                "Continue to Step 2 →",
+                "Next Step →",
                 use_container_width=True
             )
 
         if next_step:
-            if not validate_fields([age, sex, cp]):
-                st.error("Please complete all fields before continuing.")
-            else:
-                st.session_state.assessment_step = 2
-                st.rerun()
 
+            st.session_state.saved_age = age
+            st.session_state.saved_sex = sex
+            st.session_state.saved_cp = cp
 
-    # =====================================================
-    # PATIENT ASSESSMENT - STEP 2
-    # =====================================================
+            st.session_state.assessment_step = 2
+            st.rerun()
+
+    # ==============================================
+    # STEP 2 - CLINICAL MEASUREMENTS
+    # ==============================================
+
     elif step == 2:
 
-        st.markdown("## Step 2 – Clinical Measurements")
+        st.subheader("Step 2 – Clinical Measurements")
 
-        with st.form("step_two_form"):
+        with st.form("step2_form"):
 
             trestbps = st.number_input(
                 "Resting Blood Pressure (mm Hg)",
                 min_value=80,
                 max_value=220,
-                value=None,
-                placeholder="Enter blood pressure",
-                key="patient_trestbps"
+                value=int(st.session_state.saved_trestbps)
             )
 
             chol = st.number_input(
                 "Serum Cholesterol (mg/dl)",
                 min_value=100,
                 max_value=600,
-                value=None,
-                placeholder="Enter cholesterol",
-                key="patient_chol"
+                value=int(st.session_state.saved_chol)
             )
 
             fbs = st.selectbox(
                 "Fasting Blood Sugar > 120 mg/dl",
                 ["No", "Yes"],
-                index=None,
-                placeholder="Select an option",
-                key="patient_fbs"
+                index=["No", "Yes"].index(
+                    st.session_state.saved_fbs
+                )
             )
 
             restecg = st.selectbox(
@@ -471,75 +296,73 @@ elif page == "Patient Assessment":
                     "ST-T wave abnormality (1)",
                     "Left ventricular hypertrophy (2)"
                 ],
-                index=None,
-                placeholder="Select ECG result",
-                key="patient_restecg"
+                index=[
+                    "Normal (0)",
+                    "ST-T wave abnormality (1)",
+                    "Left ventricular hypertrophy (2)"
+                ].index(st.session_state.saved_restecg)
             )
 
             thalach = st.number_input(
                 "Maximum Heart Rate Achieved",
                 min_value=60,
                 max_value=220,
-                value=None,
-                placeholder="Enter maximum heart rate",
-                key="patient_thalach"
+                value=int(st.session_state.saved_thalach)
             )
 
             exang = st.selectbox(
                 "Exercise-induced Angina",
                 ["No", "Yes"],
-                index=None,
-                placeholder="Select an option",
-                key="patient_exang"
+                index=["No", "Yes"].index(
+                    st.session_state.saved_exang
+                )
             )
 
-            back, forward = st.columns(2)
+            col1, col2 = st.columns(2)
 
-            with back:
+            with col1:
                 previous = st.form_submit_button(
-                    "← Previous",
-                    use_container_width=True
+                    "← Previous"
                 )
 
-            with forward:
+            with col2:
                 next_step = st.form_submit_button(
-                    "Continue to Step 3 →",
-                    use_container_width=True
+                    "Next Step →"
                 )
 
         if previous:
+
             st.session_state.assessment_step = 1
             st.rerun()
 
         if next_step:
-            values = [
-                trestbps, chol, fbs, restecg, thalach, exang
-            ]
 
-            if not validate_fields(values):
-                st.error("Please complete all fields before continuing.")
-            else:
-                st.session_state.assessment_step = 3
-                st.rerun()
+            st.session_state.saved_trestbps = trestbps
+            st.session_state.saved_chol = chol
+            st.session_state.saved_fbs = fbs
+            st.session_state.saved_restecg = restecg
+            st.session_state.saved_thalach = thalach
+            st.session_state.saved_exang = exang
 
+            st.session_state.assessment_step = 3
+            st.rerun()
 
-    # =====================================================
-    # PATIENT ASSESSMENT - STEP 3
-    # =====================================================
+    # ==============================================
+    # STEP 3 - ADDITIONAL MEASUREMENTS
+    # ==============================================
+
     elif step == 3:
 
-        st.markdown("## Step 3 – Additional Measurements")
+        st.subheader("Step 3 – Additional Measurements")
 
-        with st.form("step_three_form"):
+        with st.form("step3_form"):
 
             oldpeak = st.number_input(
                 "Oldpeak",
                 min_value=0.0,
                 max_value=7.0,
-                value=None,
-                step=0.1,
-                placeholder="Enter oldpeak",
-                key="patient_oldpeak"
+                value=1.0,
+                step=0.1
             )
 
             slope = st.selectbox(
@@ -548,18 +371,12 @@ elif page == "Patient Assessment":
                     "Upsloping (1)",
                     "Flat (2)",
                     "Downsloping (3)"
-                ],
-                index=None,
-                placeholder="Select slope",
-                key="patient_slope"
+                ]
             )
 
             ca = st.selectbox(
-                "Major Vessels (ca)",
-                [0, 1, 2, 3],
-                index=None,
-                placeholder="Select number of vessels",
-                key="patient_ca"
+                "Number of Major Vessels (ca)",
+                [0, 1, 2, 3]
             )
 
             thal = st.selectbox(
@@ -568,61 +385,91 @@ elif page == "Patient Assessment":
                     "Normal (3)",
                     "Fixed defect (6)",
                     "Reversible defect (7)"
-                ],
-                index=None,
-                placeholder="Select thalassemia",
-                key="patient_thal"
+                ]
             )
 
             model_name = st.selectbox(
                 "Select Prediction Model",
                 list(models.keys()),
-                index=None,
-                placeholder="Choose an ML model",
-                key="patient_model"
+                index=1
             )
 
-            back, predict = st.columns(2)
+            col1, col2 = st.columns(2)
 
-            with back:
+            with col1:
                 previous = st.form_submit_button(
-                    "← Previous",
-                    use_container_width=True
+                    "← Previous"
                 )
 
-            with predict:
-                submit = st.form_submit_button(
-                    "Generate Prediction",
-                    use_container_width=True
+            with col2:
+                predict = st.form_submit_button(
+                    "Predict Heart Disease"
                 )
 
         if previous:
+
             st.session_state.assessment_step = 2
             st.rerun()
 
-        if submit:
+        if predict:
 
-            if not validate_fields([
-                oldpeak, slope, ca, thal, model_name
-            ]):
-                st.error("Please complete all fields and select a model.")
+            try:
 
-            else:
+                # IMPORTANT:
+                # Use saved values from previous steps.
+                # Do not use temporary widget values.
 
                 row = {
-                    "age": int(st.session_state.patient_age),
-                    "sex": 1 if st.session_state.patient_sex == "Male" else 0,
-                    "cp": int(st.session_state.patient_cp.split("(")[-1].rstrip(")")),
-                    "trestbps": int(st.session_state.patient_trestbps),
-                    "chol": int(st.session_state.patient_chol),
-                    "fbs": 1 if st.session_state.patient_fbs == "Yes" else 0,
-                    "restecg": int(st.session_state.patient_restecg.split("(")[-1].rstrip(")")),
-                    "thalach": int(st.session_state.patient_thalach),
-                    "exang": 1 if st.session_state.patient_exang == "Yes" else 0,
+                    "age": int(st.session_state.saved_age),
+
+                    "sex": (
+                        1 if st.session_state.saved_sex == "Male"
+                        else 0
+                    ),
+
+                    "cp": int(
+                        st.session_state.saved_cp.split("(")[-1]
+                        .rstrip(")")
+                    ),
+
+                    "trestbps": int(
+                        st.session_state.saved_trestbps
+                    ),
+
+                    "chol": int(
+                        st.session_state.saved_chol
+                    ),
+
+                    "fbs": (
+                        1 if st.session_state.saved_fbs == "Yes"
+                        else 0
+                    ),
+
+                    "restecg": int(
+                        st.session_state.saved_restecg.split("(")[-1]
+                        .rstrip(")")
+                    ),
+
+                    "thalach": int(
+                        st.session_state.saved_thalach
+                    ),
+
+                    "exang": (
+                        1 if st.session_state.saved_exang == "Yes"
+                        else 0
+                    ),
+
                     "oldpeak": float(oldpeak),
-                    "slope": int(slope.split("(")[-1].rstrip(")")),
+
+                    "slope": int(
+                        slope.split("(")[-1].rstrip(")")
+                    ),
+
                     "ca": int(ca),
-                    "thal": int(thal.split("(")[-1].rstrip(")"))
+
+                    "thal": int(
+                        thal.split("(")[-1].rstrip(")")
+                    )
                 }
 
                 input_df = pd.DataFrame(
@@ -630,281 +477,243 @@ elif page == "Patient Assessment":
                     columns=config.FEATURE_COLUMNS
                 )
 
-                selected_model = models[model_name]
+                model = models[model_name]
 
-                prediction = int(selected_model.predict(input_df)[0])
+                prediction = int(
+                    model.predict(input_df)[0]
+                )
 
-                probabilities = selected_model.predict_proba(input_df)[0]
-                classes = list(selected_model.classes_)
+                probability = float(
+                    model.predict_proba(input_df)[0][1]
+                )
 
-                probability = None
-                if 1 in classes:
-                    probability = float(
-                        probabilities[classes.index(1)]
-                    )
-
-                st.session_state.patient_values = input_df
                 st.session_state.prediction_result = {
-                    "model": model_name,
                     "prediction": prediction,
                     "probability": probability,
-                    "created": datetime.now().strftime("%d-%m-%Y %H:%M")
+                    "model": model_name,
+                    "input": input_df
                 }
 
-                st.session_state.main_navigation = "Prediction Result"
+                st.success("Prediction completed successfully!")
+
+            except Exception as e:
+
+                st.error(f"Prediction Error: {e}")
+
+        # ==========================================
+        # DISPLAY PREDICTION RESULT
+        # ==========================================
+
+        result = st.session_state.prediction_result
+
+        if result is not None:
+
+            st.divider()
+
+            st.subheader("Heart Disease Prediction Result")
+
+            if result["prediction"] == 1:
+
+                st.error(
+                    "Heart Disease Indicator Detected"
+                )
+
+            else:
+
+                st.success(
+                    "No Heart Disease Indicator Detected"
+                )
+
+            st.metric(
+                "Model Estimated Positive-Class Probability",
+                f"{result['probability'] * 100:.2f}%"
+            )
+
+            st.write(
+                f"Selected Algorithm: {result['model']}"
+            )
+
+            with st.expander("View Patient Clinical Details"):
+
+                st.dataframe(
+                    result["input"],
+                    use_container_width=True
+                )
+
+            st.caption(
+                "This is an academic prediction result, "
+                "not a medical diagnosis."
+            )
+
+            if st.button("Start New Assessment"):
+
+                st.session_state.assessment_step = 1
+                st.session_state.prediction_result = None
                 st.rerun()
 
 
-# =========================================================
-# PREDICTION RESULT DASHBOARD
-# =========================================================
-elif page == "Prediction Result":
+# --------------------------------------------------
+# MODEL ANALYTICS PAGE
+# --------------------------------------------------
 
-    hero(
-        "Prediction Result",
-        "Your submitted clinical attributes have been processed by the selected model.",
-        "ASSESSMENT COMPLETE"
-    )
-
-    result = st.session_state.prediction_result
-    patient_df = st.session_state.patient_values
-
-    if result is None or patient_df is None:
-        st.info("No prediction is available. Please complete a patient assessment.")
-        if st.button("Start Assessment"):
-            st.session_state.assessment_step = 1
-            st.session_state.main_navigation = "Patient Assessment"
-            st.rerun()
-
-    else:
-
-        if result["prediction"] == 1:
-            st.error("Model output: Heart disease indicator detected.")
-            result_text = "Heart disease indicator detected"
-        else:
-            st.success("Model output: No heart disease indicator detected.")
-            result_text = "No heart disease indicator detected"
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-            st.metric("Selected Model", result["model"])
-
-        with col2:
-            if result["probability"] is not None:
-                st.metric(
-                    "Positive-class model probability",
-                    f"{result['probability'] * 100:.1f}%"
-                )
-
-        st.caption(
-            "The probability is the selected model's output for the positive "
-            "class. It is not a clinically validated personal risk score."
-        )
-
-        st.markdown("## Patient Clinical Summary")
-        st.dataframe(patient_df, use_container_width=True)
-
-        report = StringIO()
-        report.write("HEART DISEASE PREDICTION REPORT\n")
-        report.write("=" * 40 + "\n")
-        report.write(f"Generated: {result['created']}\n")
-        report.write(f"Selected model: {result['model']}\n")
-        report.write(f"Prediction: {result_text}\n")
-
-        if result["probability"] is not None:
-            report.write(
-                f"Positive-class probability: "
-                f"{result['probability'] * 100:.2f}%\n"
-            )
-
-        report.write("\nPATIENT CLINICAL ATTRIBUTES\n")
-        report.write(patient_df.to_string(index=False))
-        report.write(
-            "\n\nEducational demonstration only. Not for clinical decisions.\n"
-        )
-
-        st.download_button(
-            "⬇ Download Prediction Report",
-            data=report.getvalue(),
-            file_name="heart_disease_prediction_report.txt",
-            mime="text/plain",
-            use_container_width=True
-        )
-
-        if st.button("Start New Assessment"):
-            st.session_state.assessment_step = 1
-            st.session_state.prediction_result = None
-            st.session_state.patient_values = None
-            st.session_state.main_navigation = "Patient Assessment"
-            st.rerun()
-
-
-# =========================================================
-# MODEL ANALYTICS
-# =========================================================
 elif page == "Model Analytics":
 
-    hero(
-        "Model Performance",
-        "Compare the evaluation results of the two trained classifiers.",
-        "MODEL ANALYTICS"
+    st.title("Model Analytics")
+
+    st.write(
+        "Performance comparison of the two machine learning algorithms."
     )
 
     try:
-        X_test, y_test = load_evaluation_data()
 
-        rows = []
+        X_test, y_test = get_test_data()
+
+        results = []
 
         for name, model in models.items():
 
-            pred = model.predict(X_test)
-            prob = model.predict_proba(X_test)[:, 1]
+            prediction = model.predict(X_test)
 
-            rows.append({
+            probability = model.predict_proba(X_test)[:, 1]
+
+            results.append({
+
                 "Model": name,
-                "Accuracy": accuracy_score(y_test, pred),
+
+                "Accuracy": accuracy_score(
+                    y_test, prediction
+                ),
+
                 "Precision": precision_score(
-                    y_test, pred, zero_division=0
+                    y_test, prediction,
+                    zero_division=0
                 ),
+
                 "Recall": recall_score(
-                    y_test, pred, zero_division=0
+                    y_test, prediction,
+                    zero_division=0
                 ),
-                "F1-score": f1_score(
-                    y_test, pred, zero_division=0
+
+                "F1 Score": f1_score(
+                    y_test, prediction,
+                    zero_division=0
                 ),
-                "ROC-AUC": roc_auc_score(y_test, prob)
+
+                "ROC-AUC": roc_auc_score(
+                    y_test, probability
+                )
+
             })
 
-        metrics_df = pd.DataFrame(rows).set_index("Model")
+        metrics = pd.DataFrame(results)
 
-        st.markdown("## Performance Comparison")
+        st.subheader("Algorithm Performance")
 
         st.dataframe(
-            metrics_df.style.format("{:.3f}"),
+            metrics.set_index("Model").style.format("{:.3f}"),
             use_container_width=True
         )
 
-        st.markdown("## Model Comparison Chart")
+        st.subheader("Accuracy Comparison")
 
-        chart_data = metrics_df[
-            ["Accuracy", "Precision", "Recall", "F1-score", "ROC-AUC"]
-        ].T
+        accuracy_data = metrics.set_index("Model")[
+            ["Accuracy"]
+        ]
 
-        st.bar_chart(chart_data, use_container_width=True)
+        st.bar_chart(accuracy_data)
 
-        st.markdown("## Confusion Matrix")
+        st.subheader("Confusion Matrix")
 
-        chosen = st.selectbox(
-            "Choose model",
+        selected = st.selectbox(
+            "Select Algorithm",
             list(models.keys())
         )
 
         cm = confusion_matrix(
             y_test,
-            models[chosen].predict(X_test),
+            models[selected].predict(X_test),
             labels=[0, 1]
         )
 
         cm_df = pd.DataFrame(
             cm,
-            index=["Actual: No disease", "Actual: Disease"],
-            columns=["Predicted: No disease", "Predicted: Disease"]
+            index=["Actual No Disease", "Actual Disease"],
+            columns=["Predicted No Disease", "Predicted Disease"]
         )
 
-        st.dataframe(cm_df, use_container_width=True)
-
-        st.caption(
-            "Metrics use the project's held-out stratified 80/20 test set."
+        st.dataframe(
+            cm_df,
+            use_container_width=True
         )
 
-    except Exception as exc:
-        st.error(f"Unable to calculate model metrics: {exc}")
+    except Exception as e:
+
+        st.error(f"Analytics Error: {e}")
 
 
-# =========================================================
-# ABOUT PROJECT
-# =========================================================
+# --------------------------------------------------
+# ABOUT PROJECT PAGE
+# --------------------------------------------------
+
 elif page == "About Project":
 
-    hero(
-        "About Our Project",
-        "Heart Disease Prediction Using Clinical Data",
-        "PROJECT INFORMATION"
-    )
+    st.title("About CARDIOPRED")
 
-    st.markdown("## Project Objective")
+    st.subheader("Project Details")
 
-    st.markdown("""
-    <div class="panel">
-        <p>To predict the presence or absence of a heart-disease label
-        using 13 clinical attributes and machine learning algorithms.</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.write("""
+    **Project Title:**
+    Heart Disease Prediction Using Clinical Data
 
-    st.markdown("## Dataset Information")
+    **Domain:** Machine Learning
 
-    a, b, c = st.columns(3)
+    **Dataset:** UCI Cleveland Heart Disease Dataset
 
-    with a:
-        stat_card("DATASET", "UCI Cleveland")
+    **Dataset Records:** 303
 
-    with b:
-        stat_card("RECORDS", "303")
+    **Clinical Attributes:** 13
 
-    with c:
-        stat_card("FEATURES", "13")
+    **Target:** Heart Disease / No Heart Disease
+    """)
 
-    st.markdown("## Machine Learning Algorithms")
+    st.divider()
 
-    x, y = st.columns(2)
-
-    with x:
-        st.markdown("""
-        <div class="panel">
-            <h3>Logistic Regression</h3>
-            <p>Uses imputation and standard scaling.</p>
-            <p>Acts as an interpretable classification baseline.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with y:
-        st.markdown("""
-        <div class="panel">
-            <h3>Random Forest</h3>
-            <p>Uses an ensemble of 300 decision trees.</p>
-            <p>Captures non-linear feature interactions.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("## Preprocessing")
+    st.subheader("Machine Learning Algorithms")
 
     st.markdown("""
-    <div class="panel">
-        <p>• Missing-value handling inside model pipelines</p>
-        <p>• Data validation</p>
-        <p>• Duplicate checking</p>
-        <p>• Feature and target separation</p>
-        <p>• Stratified 80/20 train-test split</p>
-    </div>
-    """, unsafe_allow_html=True)
+    1. Logistic Regression
+    2. Random Forest Classifier
+    """)
 
-    st.markdown("## Evaluation Metrics")
+    st.subheader("Technologies Used")
 
-    st.write(
-        "Accuracy • Precision • Recall • F1-score • ROC-AUC • Confusion Matrix"
+    st.markdown("""
+    - Python
+    - Pandas
+    - NumPy
+    - Scikit-learn
+    - Streamlit
+    - Joblib
+    - Matplotlib
+    """)
+
+    st.subheader("Project Workflow")
+
+    st.info("""
+    Clinical Data Input
+          ↓
+    Data Preprocessing
+          ↓
+    Machine Learning Models
+          ↓
+    Model Prediction
+          ↓
+    Performance Evaluation
+          ↓
+    Heart Disease Prediction
+    """)
+
+    st.warning(
+        "CARDIOPRED is an academic project. "
+        "It is not a replacement for professional medical advice."
     )
-
-
-# =========================================================
-# FOOTER
-# =========================================================
-st.markdown("---")
-
-st.markdown(
-    '<div class="footer">'
-    'CardioPred | Heart Disease Prediction Using Clinical Data'
-    '<br>Academic Machine Learning Project'
-    '</div>',
-    unsafe_allow_html=True
-)
