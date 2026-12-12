@@ -188,3 +188,26 @@ def create_admin_user(username, password, setup_key, correct_setup_key):
 
     finally:
         conn.close()
+        def create_doctor_user(username, password):
+    if not username or not password:
+        return False, "Username and password are required."
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+        hashed_password = hash_password(password)
+
+        cursor.execute(
+            "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
+            (username, hashed_password, "Doctor")
+        )
+
+        conn.commit()
+        return True, "Doctor account created successfully!"
+
+    except sqlite3.IntegrityError:
+        return False, "Username already exists."
+
+    finally:
+        conn.close()
