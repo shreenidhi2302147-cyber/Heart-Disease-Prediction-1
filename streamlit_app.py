@@ -220,6 +220,13 @@ NAV_OPTIONS = [
     "About Project"
 ]
 
+if (
+    st.session_state.logged_in
+    and st.session_state.user
+    and st.session_state.user["role"] == "Admin"
+):
+    NAV_OPTIONS.append("Doctor Management")
+
 SAVED_KEYS = [
     "saved_age",
     "saved_sex",
@@ -511,6 +518,57 @@ with st.sidebar:
 if not st.session_state.logged_in:
     st.info("Please login to access CardioPred.")
     st.stop()
+    # =========================================================
+# ADMIN - DOCTOR MANAGEMENT
+# =========================================================
+
+if page == "Doctor Management":
+
+    if (
+        not st.session_state.user
+        or st.session_state.user["role"] != "Admin"
+    ):
+        st.error("Access denied.")
+        st.stop()
+
+    st.title("Doctor Management")
+    st.write("Create login accounts for doctors.")
+
+    with st.form("create_doctor_form"):
+
+        doctor_username = st.text_input("Doctor Username")
+        doctor_password = st.text_input(
+            "Doctor Password",
+            type="password"
+        )
+        confirm_doctor_password = st.text_input(
+            "Confirm Password",
+            type="password"
+        )
+
+        create_doctor = st.form_submit_button("Create Doctor Account")
+
+    if create_doctor:
+
+        if not doctor_username.strip() or not doctor_password:
+            st.error("Please fill all fields.")
+
+        elif len(doctor_password) < 8:
+            st.error("Password must contain at least 8 characters.")
+
+        elif doctor_password != confirm_doctor_password:
+            st.error("Passwords do not match.")
+
+        else:
+            success, message = create_doctor_user(
+                doctor_username.strip(),
+                doctor_password
+            )
+
+            if success:
+                st.success(message)
+            else:
+                st.error(message)
 
 # =========================================================
 # HOME PAGE
