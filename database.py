@@ -100,3 +100,46 @@ def create_tables():
 
     conn.commit()
     conn.close()
+
+def register_user(username, password, role):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+        hashed_password = hash_password(password)
+
+        cursor.execute(
+            "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
+            (username, hashed_password, role)
+        )
+
+        conn.commit()
+        return True, "Registration successful!"
+
+    except sqlite3.IntegrityError:
+        return False, "Username already exists."
+
+    finally:
+        conn.close()
+
+
+def login_user(username, password, role):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT id, username, password, role FROM users WHERE username = ? AND role = ?",
+        (username, role)
+    )
+
+    user = cursor.fetchone()
+    conn.close()
+
+    if user and verify_password(password, user[2]):
+        return {
+            "id": user[0],
+            "username": user[1],
+            "role": user[3]
+        }
+
+    return None
