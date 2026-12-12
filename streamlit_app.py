@@ -618,22 +618,21 @@ elif page == "Patient Assessment":
 
             else:
 
-                row = {
-                    "age": int(st.session_state.patient_age),
-                    "sex": 1 if st.session_state.patient_sex == "Male" else 0,
-                    "cp": int(st.session_state.patient_cp.split("(")[-1].rstrip(")")),
-                    "trestbps": int(st.session_state.patient_trestbps),
-                    "chol": int(st.session_state.patient_chol),
-                    "fbs": 1 if st.session_state.patient_fbs == "Yes" else 0,
-                    "restecg": int(st.session_state.patient_restecg.split("(")[-1].rstrip(")")),
-                    "thalach": int(st.session_state.patient_thalach),
-                    "exang": 1 if st.session_state.patient_exang == "Yes" else 0,
-                    "oldpeak": float(oldpeak),
-                    "slope": int(slope.split("(")[-1].rstrip(")")),
-                    "ca": int(ca),
-                    "thal": int(thal.split("(")[-1].rstrip(")"))
-                }
-
+               row = {
+    "age": int(st.session_state.saved_age),
+    "sex": 1 if st.session_state.saved_sex == "Male" else 0,
+    "cp": int(st.session_state.saved_cp.split("(")[-1].rstrip(")")),
+    "trestbps": int(st.session_state.saved_trestbps),
+    "chol": int(st.session_state.saved_chol),
+    "fbs": 1 if st.session_state.saved_fbs == "Yes" else 0,
+    "restecg": int(st.session_state.saved_restecg.split("(")[-1].rstrip(")")),
+    "thalach": int(st.session_state.saved_thalach),
+    "exang": 1 if st.session_state.saved_exang == "Yes" else 0,
+    "oldpeak": float(oldpeak),
+    "slope": int(slope.split("(")[-1].rstrip(")")),
+    "ca": int(ca),
+    "thal": int(thal.split("(")[-1].rstrip(")"))
+}
                 input_df = pd.DataFrame(
                     [row],
                     columns=config.FEATURE_COLUMNS
