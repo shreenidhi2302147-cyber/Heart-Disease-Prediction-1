@@ -430,38 +430,35 @@ if page == "Home":
 
     st.markdown("## Machine Learning Models")
 
-    m1, m2 = st.columns(2)
+m1, m2 = st.columns(2)
 
-    with m1:
-
-        st.markdown("""
+with m1:
+    st.markdown(
+        textwrap.dedent("""
         <div class="panel">
-
             <h3>Logistic Regression</h3>
-
             <p>
-            An interpretable classification baseline using
-            imputation and standard scaling.
+                An interpretable classification baseline
+                using imputation and standard scaling.
             </p>
-
         </div>
-        """, unsafe_allow_html=True)
+        """),
+        unsafe_allow_html=True
+    )
 
-    with m2:
-
-        st.markdown("""
+with m2:
+    st.markdown(
+        textwrap.dedent("""
         <div class="panel">
-
             <h3>Random Forest</h3>
-
             <p>
-            An ensemble learning algorithm using
-            300 decision trees.
+                An ensemble learning algorithm using
+                300 decision trees.
             </p>
-
         </div>
-        """, unsafe_allow_html=True)
-
+        """),
+        unsafe_allow_html=True
+    )
 
 # =========================================================
 # PATIENT ASSESSMENT
@@ -1184,16 +1181,18 @@ elif page == "About Project":
 
     st.markdown("## Project Objective")
 
-    st.markdown("""
+    st.markdown(
+    textwrap.dedent("""
     <div class="panel">
-
         <p>
-        To predict the presence or absence of a heart-disease label
-        using 13 clinical attributes and machine learning algorithms.
+            To predict the presence or absence of a heart-disease
+            label using 13 clinical attributes and machine
+            learning algorithms.
         </p>
-
     </div>
-    """, unsafe_allow_html=True)
+    """),
+    unsafe_allow_html=True
+)
 
     st.markdown("## Dataset Information")
 
@@ -1210,53 +1209,46 @@ elif page == "About Project":
 
     st.markdown("## Machine Learning Algorithms")
 
-    x, y = st.columns(2)
+    m1, m2 = st.columns(2)
 
-    with x:
-
-        st.markdown("""
+with m1:
+    st.markdown(
+        textwrap.dedent("""
         <div class="panel">
-
             <h3>Logistic Regression</h3>
-
             <p>Uses imputation and standard scaling.</p>
-
             <p>Acts as an interpretable classification baseline.</p>
-
         </div>
-        """, unsafe_allow_html=True)
+        """),
+        unsafe_allow_html=True
+    )
 
-    with y:
-
-        st.markdown("""
+with m2:
+    st.markdown(
+        textwrap.dedent("""
         <div class="panel">
-
             <h3>Random Forest</h3>
-
             <p>Uses an ensemble of 300 decision trees.</p>
-
             <p>Captures non-linear feature interactions.</p>
-
         </div>
-        """, unsafe_allow_html=True)
+        """),
+        unsafe_allow_html=True
+    )
 
     st.markdown("## Preprocessing")
 
-    st.markdown("""
+    sst.markdown(
+    textwrap.dedent("""
     <div class="panel">
-
         <p>• Missing-value handling inside model pipelines</p>
-
         <p>• Data validation</p>
-
         <p>• Duplicate checking</p>
-
         <p>• Feature and target separation</p>
-
         <p>• Stratified 80/20 train-test split</p>
-
     </div>
-    """, unsafe_allow_html=True)
+    """),
+    unsafe_allow_html=True
+)
 
     st.markdown("## Evaluation Metrics")
 
