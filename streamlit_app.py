@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
@@ -6,11 +5,15 @@ import config
 
 from io import StringIO
 from datetime import datetime
-
 from preprocessing import prepare_data
+
 from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score,
-    f1_score, roc_auc_score, confusion_matrix
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    roc_auc_score,
+    confusion_matrix
 )
 
 # =========================================================
@@ -127,14 +130,6 @@ p, label, span {
     box-shadow: 0 3px 14px rgba(20,80,70,0.035);
 }
 
-.step-card {
-    background: #FFFFFF;
-    border: 1px solid #DCECE8;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 16px;
-}
-
 div[data-testid="stForm"] {
     background: #FFFFFF;
     border: 1px solid #DCECE8;
@@ -191,6 +186,27 @@ hr {
 # =========================================================
 # SESSION STATE
 # =========================================================
+
+NAV_OPTIONS = [
+    "Home",
+    "Patient Assessment",
+    "Prediction Result",
+    "Model Analytics",
+    "About Project"
+]
+
+SAVED_KEYS = [
+    "saved_age",
+    "saved_sex",
+    "saved_cp",
+    "saved_trestbps",
+    "saved_chol",
+    "saved_fbs",
+    "saved_restecg",
+    "saved_thalach",
+    "saved_exang"
+]
+
 if "assessment_step" not in st.session_state:
     st.session_state.assessment_step = 1
 
@@ -200,16 +216,30 @@ if "prediction_result" not in st.session_state:
 if "patient_values" not in st.session_state:
     st.session_state.patient_values = None
 
+if "main_navigation" not in st.session_state:
+    initial_page = st.query_params.get("page", "Home")
+
+    st.session_state.main_navigation = (
+        initial_page if initial_page in NAV_OPTIONS else "Home"
+    )
+
+for key in SAVED_KEYS:
+    if key not in st.session_state:
+        st.session_state[key] = None
+
 
 # =========================================================
 # LOAD MODELS
 # =========================================================
+
 @st.cache_resource
 def load_models():
+
     return {
         "Logistic Regression": joblib.load(
             config.LOGISTIC_REGRESSION_MODEL_PATH
         ),
+
         "Random Forest": joblib.load(
             config.RANDOM_FOREST_MODEL_PATH
         )
@@ -218,13 +248,18 @@ def load_models():
 
 @st.cache_data
 def load_evaluation_data():
+
     X_train, X_test, y_train, y_test = prepare_data()
+
     return X_test, y_test
 
 
 try:
+
     models = load_models()
+
 except Exception as exc:
+
     st.error(f"Unable to load model files: {exc}")
     st.stop()
 
@@ -232,13 +267,19 @@ except Exception as exc:
 # =========================================================
 # COMMON FUNCTIONS
 # =========================================================
+
 def hero(title, subtitle, tag="CARDIOPRED | HEART HEALTH"):
+
     st.markdown(
         f"""
         <div class="hero">
+
             <div class="hero-tag">{tag}</div>
+
             <div class="hero-title">{title}</div>
+
             <div class="hero-sub">{subtitle}</div>
+
         </div>
         """,
         unsafe_allow_html=True
@@ -246,11 +287,15 @@ def hero(title, subtitle, tag="CARDIOPRED | HEART HEALTH"):
 
 
 def stat_card(label, value):
+
     st.markdown(
         f"""
         <div class="stat-card">
+
             <div class="stat-label">{label}</div>
+
             <div class="stat-value">{value}</div>
+
         </div>
         """,
         unsafe_allow_html=True
@@ -258,39 +303,40 @@ def stat_card(label, value):
 
 
 def validate_fields(values):
+
     return all(value is not None for value in values)
 
+
+def go_to(page_name):
+
+    st.session_state.main_navigation = page_name
+    st.query_params["page"] = page_name
 
 
 # =========================================================
 # SIDEBAR NAVIGATION
 # =========================================================
+
 with st.sidebar:
+
     st.markdown("## 🫀 CARDIOPRED")
+
     st.caption("CLINICAL DATA ANALYTICS")
+
     st.divider()
-
-    nav_options = [
-        "Home",
-        "Patient Assessment",
-        "Prediction Result",
-        "Model Analytics",
-        "About Project"
-    ]
-
-    requested_page = st.query_params.get("page", "Home")
-
-    if requested_page not in nav_options:
-        requested_page = "Home"
 
     page = st.radio(
         "MAIN MENU",
-        nav_options,
-        index=nav_options.index(requested_page)
+        NAV_OPTIONS,
+        key="main_navigation"
     )
 
+    st.query_params["page"] = page
+
     st.divider()
+
     st.markdown("**PROJECT DETAILS**")
+
     st.caption("UCI Cleveland Dataset")
     st.caption("13 Clinical Attributes")
     st.caption("2 ML Algorithms")
@@ -299,6 +345,7 @@ with st.sidebar:
 # =========================================================
 # HOME PAGE
 # =========================================================
+
 if page == "Home":
 
     hero(
@@ -323,32 +370,60 @@ if page == "Home":
     left, right = st.columns(2)
 
     with left:
+
         st.markdown("""
         <div class="panel">
+
             <h3>🩺 Patient Assessment</h3>
-            <p>Enter clinical information through a simple
-            step-by-step assessment.</p>
+
+            <p>
+            Enter clinical information through a simple
+            step-by-step assessment.
+            </p>
+
         </div>
         """, unsafe_allow_html=True)
 
-        if st.button("Start Patient Assessment", use_container_width=True):
+        if st.button(
+            "Start Patient Assessment",
+            use_container_width=True
+        ):
+
             st.session_state.assessment_step = 1
+
             st.session_state.prediction_result = None
+
             st.session_state.patient_values = None
-            st.session_state.main_navigation = "Patient Assessment"
+
+            for key in SAVED_KEYS:
+                st.session_state[key] = None
+
+            go_to("Patient Assessment")
+
             st.rerun()
 
     with right:
+
         st.markdown("""
         <div class="panel">
+
             <h3>📊 Model Analytics</h3>
-            <p>Explore the evaluation metrics and compare
-            the two trained machine learning algorithms.</p>
+
+            <p>
+            Explore the evaluation metrics and compare
+            the two trained machine learning algorithms.
+            </p>
+
         </div>
         """, unsafe_allow_html=True)
 
-        if st.button("View Model Analytics", use_container_width=True):
-            st.session_state.main_navigation = "Model Analytics"
+        if st.button(
+            "View Model Analytics",
+            use_container_width=True
+        ):
+
+            go_to("Model Analytics")
+
             st.rerun()
 
     st.markdown("## Machine Learning Models")
@@ -356,27 +431,40 @@ if page == "Home":
     m1, m2 = st.columns(2)
 
     with m1:
+
         st.markdown("""
         <div class="panel">
+
             <h3>Logistic Regression</h3>
-            <p>An interpretable classification baseline using
-            imputation and standard scaling.</p>
+
+            <p>
+            An interpretable classification baseline using
+            imputation and standard scaling.
+            </p>
+
         </div>
         """, unsafe_allow_html=True)
 
     with m2:
+
         st.markdown("""
         <div class="panel">
+
             <h3>Random Forest</h3>
-            <p>An ensemble learning algorithm using
-            300 decision trees.</p>
+
+            <p>
+            An ensemble learning algorithm using
+            300 decision trees.
+            </p>
+
         </div>
         """, unsafe_allow_html=True)
 
 
 # =========================================================
-# PATIENT ASSESSMENT - STEP 1
+# PATIENT ASSESSMENT
 # =========================================================
+
 elif page == "Patient Assessment":
 
     hero(
@@ -387,7 +475,13 @@ elif page == "Patient Assessment":
     step = st.session_state.assessment_step
 
     st.progress(step / 3)
+
     st.caption(f"STEP {step} OF 3")
+
+
+    # =====================================================
+    # STEP 1 - BASIC INFORMATION
+    # =====================================================
 
     if step == 1:
 
@@ -399,28 +493,44 @@ elif page == "Patient Assessment":
                 "Age (years)",
                 min_value=29,
                 max_value=77,
-                value=None,
+                value=st.session_state.saved_age,
                 placeholder="Enter patient age",
                 key="patient_age"
             )
 
+            sex_options = ["Female", "Male"]
+
+            sex_index = (
+                sex_options.index(st.session_state.saved_sex)
+                if st.session_state.saved_sex in sex_options
+                else None
+            )
+
             sex = st.selectbox(
                 "Sex",
-                ["Female", "Male"],
-                index=None,
+                sex_options,
+                index=sex_index,
                 placeholder="Select sex",
                 key="patient_sex"
             )
 
+            cp_options = [
+                "Typical angina (1)",
+                "Atypical angina (2)",
+                "Non-anginal pain (3)",
+                "Asymptomatic (4)"
+            ]
+
+            cp_index = (
+                cp_options.index(st.session_state.saved_cp)
+                if st.session_state.saved_cp in cp_options
+                else None
+            )
+
             cp = st.selectbox(
                 "Chest Pain Type",
-                [
-                    "Typical angina (1)",
-                    "Atypical angina (2)",
-                    "Non-anginal pain (3)",
-                    "Asymptomatic (4)"
-                ],
-                index=None,
+                cp_options,
+                index=cp_index,
                 placeholder="Select chest pain type",
                 key="patient_cp"
             )
@@ -431,16 +541,28 @@ elif page == "Patient Assessment":
             )
 
         if next_step:
+
             if not validate_fields([age, sex, cp]):
-                st.error("Please complete all fields before continuing.")
+
+                st.error(
+                    "Please complete all fields before continuing."
+                )
+
             else:
+
+                st.session_state.saved_age = age
+                st.session_state.saved_sex = sex
+                st.session_state.saved_cp = cp
+
                 st.session_state.assessment_step = 2
+
                 st.rerun()
 
 
     # =====================================================
-    # PATIENT ASSESSMENT - STEP 2
+    # STEP 2 - CLINICAL MEASUREMENTS
     # =====================================================
+
     elif step == 2:
 
         st.markdown("## Step 2 – Clinical Measurements")
@@ -451,7 +573,7 @@ elif page == "Patient Assessment":
                 "Resting Blood Pressure (mm Hg)",
                 min_value=80,
                 max_value=220,
-                value=None,
+                value=st.session_state.saved_trestbps,
                 placeholder="Enter blood pressure",
                 key="patient_trestbps"
             )
@@ -460,27 +582,43 @@ elif page == "Patient Assessment":
                 "Serum Cholesterol (mg/dl)",
                 min_value=100,
                 max_value=600,
-                value=None,
+                value=st.session_state.saved_chol,
                 placeholder="Enter cholesterol",
                 key="patient_chol"
             )
 
+            fbs_options = ["No", "Yes"]
+
+            fbs_index = (
+                fbs_options.index(st.session_state.saved_fbs)
+                if st.session_state.saved_fbs in fbs_options
+                else None
+            )
+
             fbs = st.selectbox(
                 "Fasting Blood Sugar > 120 mg/dl",
-                ["No", "Yes"],
-                index=None,
+                fbs_options,
+                index=fbs_index,
                 placeholder="Select an option",
                 key="patient_fbs"
             )
 
+            ecg_options = [
+                "Normal (0)",
+                "ST-T wave abnormality (1)",
+                "Left ventricular hypertrophy (2)"
+            ]
+
+            ecg_index = (
+                ecg_options.index(st.session_state.saved_restecg)
+                if st.session_state.saved_restecg in ecg_options
+                else None
+            )
+
             restecg = st.selectbox(
                 "Resting ECG",
-                [
-                    "Normal (0)",
-                    "ST-T wave abnormality (1)",
-                    "Left ventricular hypertrophy (2)"
-                ],
-                index=None,
+                ecg_options,
+                index=ecg_index,
                 placeholder="Select ECG result",
                 key="patient_restecg"
             )
@@ -489,15 +627,23 @@ elif page == "Patient Assessment":
                 "Maximum Heart Rate Achieved",
                 min_value=60,
                 max_value=220,
-                value=None,
+                value=st.session_state.saved_thalach,
                 placeholder="Enter maximum heart rate",
                 key="patient_thalach"
             )
 
+            exang_options = ["No", "Yes"]
+
+            exang_index = (
+                exang_options.index(st.session_state.saved_exang)
+                if st.session_state.saved_exang in exang_options
+                else None
+            )
+
             exang = st.selectbox(
                 "Exercise-induced Angina",
-                ["No", "Yes"],
-                index=None,
+                exang_options,
+                index=exang_index,
                 placeholder="Select an option",
                 key="patient_exang"
             )
@@ -505,36 +651,60 @@ elif page == "Patient Assessment":
             back, forward = st.columns(2)
 
             with back:
+
                 previous = st.form_submit_button(
                     "← Previous",
                     use_container_width=True
                 )
 
             with forward:
+
                 next_step = st.form_submit_button(
                     "Continue to Step 3 →",
                     use_container_width=True
                 )
 
         if previous:
+
             st.session_state.assessment_step = 1
+
             st.rerun()
 
         if next_step:
+
             values = [
-                trestbps, chol, fbs, restecg, thalach, exang
+                trestbps,
+                chol,
+                fbs,
+                restecg,
+                thalach,
+                exang
             ]
 
             if not validate_fields(values):
-                st.error("Please complete all fields before continuing.")
+
+                st.error(
+                    "Please complete all fields before continuing."
+                )
+
             else:
+
+                st.session_state.saved_trestbps = trestbps
+                st.session_state.saved_chol = chol
+                st.session_state.saved_fbs = fbs
+                st.session_state.saved_restecg = restecg
+                st.session_state.saved_thalach = thalach
+                st.session_state.saved_exang = exang
+
                 st.session_state.assessment_step = 3
+
                 st.rerun()
 
 
     # =====================================================
-    # PATIENT ASSESSMENT - STEP 3
+    # STEP 3 - ADDITIONAL MEASUREMENTS
     # =====================================================
+
     elif step == 3:
 
         st.markdown("## Step 3 – Additional Measurements")
@@ -591,48 +761,106 @@ elif page == "Patient Assessment":
                 key="patient_model"
             )
 
-            back, predict = st.columns(2)
+            back, predict_col = st.columns(2)
 
             with back:
+
                 previous = st.form_submit_button(
                     "← Previous",
                     use_container_width=True
                 )
 
-            with predict:
+            with predict_col:
+
                 submit = st.form_submit_button(
                     "Generate Prediction",
                     use_container_width=True
                 )
 
         if previous:
+
             st.session_state.assessment_step = 2
+
             st.rerun()
 
         if submit:
 
             if not validate_fields([
-                oldpeak, slope, ca, thal, model_name
+                oldpeak,
+                slope,
+                ca,
+                thal,
+                model_name
             ]):
-                st.error("Please complete all fields and select a model.")
+
+                st.error(
+                    "Please complete all fields and select a model."
+                )
+
+            elif any(
+                st.session_state[key] is None
+                for key in SAVED_KEYS
+            ):
+
+                st.error(
+                    "Some earlier assessment details are missing. "
+                    "Please return to Step 1 and complete the assessment again."
+                )
 
             else:
 
-               row = {
-    "age": int(st.session_state.saved_age),
-    "sex": 1 if st.session_state.saved_sex == "Male" else 0,
-    "cp": int(st.session_state.saved_cp.split("(")[-1].rstrip(")")),
-    "trestbps": int(st.session_state.saved_trestbps),
-    "chol": int(st.session_state.saved_chol),
-    "fbs": 1 if st.session_state.saved_fbs == "Yes" else 0,
-    "restecg": int(st.session_state.saved_restecg.split("(")[-1].rstrip(")")),
-    "thalach": int(st.session_state.saved_thalach),
-    "exang": 1 if st.session_state.saved_exang == "Yes" else 0,
-    "oldpeak": float(oldpeak),
-    "slope": int(slope.split("(")[-1].rstrip(")")),
-    "ca": int(ca),
-    "thal": int(thal.split("(")[-1].rstrip(")"))
-}
+                row = {
+
+                    "age": int(st.session_state.saved_age),
+
+                    "sex": (
+                        1 if st.session_state.saved_sex == "Male"
+                        else 0
+                    ),
+
+                    "cp": int(
+                        st.session_state.saved_cp.split("(")[-1].rstrip(")")
+                    ),
+
+                    "trestbps": int(
+                        st.session_state.saved_trestbps
+                    ),
+
+                    "chol": int(
+                        st.session_state.saved_chol
+                    ),
+
+                    "fbs": (
+                        1 if st.session_state.saved_fbs == "Yes"
+                        else 0
+                    ),
+
+                    "restecg": int(
+                        st.session_state.saved_restecg.split("(")[-1].rstrip(")")
+                    ),
+
+                    "thalach": int(
+                        st.session_state.saved_thalach
+                    ),
+
+                    "exang": (
+                        1 if st.session_state.saved_exang == "Yes"
+                        else 0
+                    ),
+
+                    "oldpeak": float(oldpeak),
+
+                    "slope": int(
+                        slope.split("(")[-1].rstrip(")")
+                    ),
+
+                    "ca": int(ca),
+
+                    "thal": int(
+                        thal.split("(")[-1].rstrip(")")
+                    )
+                }
+
                 input_df = pd.DataFrame(
                     [row],
                     columns=config.FEATURE_COLUMNS
@@ -640,69 +868,114 @@ elif page == "Patient Assessment":
 
                 selected_model = models[model_name]
 
-                prediction = int(selected_model.predict(input_df)[0])
+                prediction = int(
+                    selected_model.predict(input_df)[0]
+                )
 
                 probabilities = selected_model.predict_proba(input_df)[0]
+
                 classes = list(selected_model.classes_)
 
                 probability = None
+
                 if 1 in classes:
+
                     probability = float(
                         probabilities[classes.index(1)]
                     )
 
                 st.session_state.patient_values = input_df
+
                 st.session_state.prediction_result = {
+
                     "model": model_name,
+
                     "prediction": prediction,
+
                     "probability": probability,
-                    "created": datetime.now().strftime("%d-%m-%Y %H:%M")
+
+                    "created": datetime.now().strftime(
+                        "%d-%m-%Y %H:%M"
+                    )
                 }
 
-                st.session_state.main_navigation = "Prediction Result"
+                go_to("Prediction Result")
+
                 st.rerun()
 
 
 # =========================================================
 # PREDICTION RESULT DASHBOARD
 # =========================================================
+
 elif page == "Prediction Result":
 
     hero(
         "Prediction Result",
-        "Your submitted clinical attributes have been processed by the selected model.",
+        "Your submitted clinical attributes have been processed "
+        "by the selected model.",
         "ASSESSMENT COMPLETE"
     )
 
     result = st.session_state.prediction_result
+
     patient_df = st.session_state.patient_values
 
     if result is None or patient_df is None:
-        st.info("No prediction is available. Please complete a patient assessment.")
+
+        st.info(
+            "No prediction is available. Please complete a patient assessment."
+        )
+
         if st.button("Start Assessment"):
+
             st.session_state.assessment_step = 1
-            st.session_state.main_navigation = "Patient Assessment"
+
+            st.session_state.prediction_result = None
+
+            st.session_state.patient_values = None
+
+            for key in SAVED_KEYS:
+                st.session_state[key] = None
+
+            go_to("Patient Assessment")
+
             st.rerun()
 
     else:
 
         if result["prediction"] == 1:
-            st.error("Model output: Heart disease indicator detected.")
+
+            st.error(
+                "Model output: Heart disease indicator detected."
+            )
+
             result_text = "Heart disease indicator detected"
+
         else:
-            st.success("Model output: No heart disease indicator detected.")
+
+            st.success(
+                "Model output: No heart disease indicator detected."
+            )
+
             result_text = "No heart disease indicator detected"
 
         col1, col2 = st.columns(2)
 
         with col1:
-            st.metric("Selected Model", result["model"])
+
+            st.metric(
+                "Selected Model",
+                result["model"]
+            )
 
         with col2:
+
             if result["probability"] is not None:
+
                 st.metric(
                     "Positive-class model probability",
-                    f"{result['probability'] * 100:.1f}%"
+                    f'{result["probability"] * 100:.1f}%'
                 )
 
         st.caption(
@@ -711,25 +984,46 @@ elif page == "Prediction Result":
         )
 
         st.markdown("## Patient Clinical Summary")
-        st.dataframe(patient_df, use_container_width=True)
+
+        st.dataframe(
+            patient_df,
+            use_container_width=True
+        )
 
         report = StringIO()
+
         report.write("HEART DISEASE PREDICTION REPORT\n")
+
         report.write("=" * 40 + "\n")
-        report.write(f"Generated: {result['created']}\n")
-        report.write(f"Selected model: {result['model']}\n")
-        report.write(f"Prediction: {result_text}\n")
+
+        report.write(
+            f'Generated: {result["created"]}\n'
+        )
+
+        report.write(
+            f'Selected model: {result["model"]}\n'
+        )
+
+        report.write(
+            f'Prediction: {result_text}\n'
+        )
 
         if result["probability"] is not None:
+
             report.write(
-                f"Positive-class probability: "
-                f"{result['probability'] * 100:.2f}%\n"
+                f'Positive-class probability: '
+                f'{result["probability"] * 100:.2f}%\n'
             )
 
         report.write("\nPATIENT CLINICAL ATTRIBUTES\n")
-        report.write(patient_df.to_string(index=False))
+
         report.write(
-            "\n\nEducational demonstration only. Not for clinical decisions.\n"
+            patient_df.to_string(index=False)
+        )
+
+        report.write(
+            "\n\nEducational demonstration only. "
+            "Not for clinical decisions.\n"
         )
 
         st.download_button(
@@ -741,16 +1035,25 @@ elif page == "Prediction Result":
         )
 
         if st.button("Start New Assessment"):
+
             st.session_state.assessment_step = 1
+
             st.session_state.prediction_result = None
+
             st.session_state.patient_values = None
-            st.session_state.main_navigation = "Patient Assessment"
+
+            for key in SAVED_KEYS:
+                st.session_state[key] = None
+
+            go_to("Patient Assessment")
+
             st.rerun()
 
 
 # =========================================================
 # MODEL ANALYTICS
 # =========================================================
+
 elif page == "Model Analytics":
 
     hero(
@@ -760,6 +1063,7 @@ elif page == "Model Analytics":
     )
 
     try:
+
         X_test, y_test = load_evaluation_data()
 
         rows = []
@@ -767,20 +1071,33 @@ elif page == "Model Analytics":
         for name, model in models.items():
 
             pred = model.predict(X_test)
+
             prob = model.predict_proba(X_test)[:, 1]
 
             rows.append({
+
                 "Model": name,
+
                 "Accuracy": accuracy_score(y_test, pred),
+
                 "Precision": precision_score(
-                    y_test, pred, zero_division=0
+                    y_test,
+                    pred,
+                    zero_division=0
                 ),
+
                 "Recall": recall_score(
-                    y_test, pred, zero_division=0
+                    y_test,
+                    pred,
+                    zero_division=0
                 ),
+
                 "F1-score": f1_score(
-                    y_test, pred, zero_division=0
+                    y_test,
+                    pred,
+                    zero_division=0
                 ),
+
                 "ROC-AUC": roc_auc_score(y_test, prob)
             })
 
@@ -796,10 +1113,19 @@ elif page == "Model Analytics":
         st.markdown("## Model Comparison Chart")
 
         chart_data = metrics_df[
-            ["Accuracy", "Precision", "Recall", "F1-score", "ROC-AUC"]
+            [
+                "Accuracy",
+                "Precision",
+                "Recall",
+                "F1-score",
+                "ROC-AUC"
+            ]
         ].T
 
-        st.bar_chart(chart_data, use_container_width=True)
+        st.bar_chart(
+            chart_data,
+            use_container_width=True
+        )
 
         st.markdown("## Confusion Matrix")
 
@@ -816,23 +1142,36 @@ elif page == "Model Analytics":
 
         cm_df = pd.DataFrame(
             cm,
-            index=["Actual: No disease", "Actual: Disease"],
-            columns=["Predicted: No disease", "Predicted: Disease"]
+            index=[
+                "Actual: No disease",
+                "Actual: Disease"
+            ],
+            columns=[
+                "Predicted: No disease",
+                "Predicted: Disease"
+            ]
         )
 
-        st.dataframe(cm_df, use_container_width=True)
+        st.dataframe(
+            cm_df,
+            use_container_width=True
+        )
 
         st.caption(
             "Metrics use the project's held-out stratified 80/20 test set."
         )
 
     except Exception as exc:
-        st.error(f"Unable to calculate model metrics: {exc}")
+
+        st.error(
+            f"Unable to calculate model metrics: {exc}"
+        )
 
 
 # =========================================================
 # ABOUT PROJECT
 # =========================================================
+
 elif page == "About Project":
 
     hero(
@@ -845,8 +1184,12 @@ elif page == "About Project":
 
     st.markdown("""
     <div class="panel">
-        <p>To predict the presence or absence of a heart-disease label
-        using 13 clinical attributes and machine learning algorithms.</p>
+
+        <p>
+        To predict the presence or absence of a heart-disease label
+        using 13 clinical attributes and machine learning algorithms.
+        </p>
+
     </div>
     """, unsafe_allow_html=True)
 
@@ -868,20 +1211,30 @@ elif page == "About Project":
     x, y = st.columns(2)
 
     with x:
+
         st.markdown("""
         <div class="panel">
+
             <h3>Logistic Regression</h3>
+
             <p>Uses imputation and standard scaling.</p>
+
             <p>Acts as an interpretable classification baseline.</p>
+
         </div>
         """, unsafe_allow_html=True)
 
     with y:
+
         st.markdown("""
         <div class="panel">
+
             <h3>Random Forest</h3>
+
             <p>Uses an ensemble of 300 decision trees.</p>
+
             <p>Captures non-linear feature interactions.</p>
+
         </div>
         """, unsafe_allow_html=True)
 
@@ -889,11 +1242,17 @@ elif page == "About Project":
 
     st.markdown("""
     <div class="panel">
+
         <p>• Missing-value handling inside model pipelines</p>
+
         <p>• Data validation</p>
+
         <p>• Duplicate checking</p>
+
         <p>• Feature and target separation</p>
+
         <p>• Stratified 80/20 train-test split</p>
+
     </div>
     """, unsafe_allow_html=True)
 
@@ -907,6 +1266,7 @@ elif page == "About Project":
 # =========================================================
 # FOOTER
 # =========================================================
+
 st.markdown("---")
 
 st.markdown(
