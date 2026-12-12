@@ -7,7 +7,13 @@ import textwrap
 from io import StringIO
 from datetime import datetime
 from preprocessing import prepare_data
-from database import create_tables, login_user, register_user
+from database import (
+    create_tables,
+    login_user,
+    register_user,
+    create_admin_user,
+    admin_exists
+)
 
 from sklearn.metrics import (
     accuracy_score,
@@ -253,6 +259,11 @@ if not st.session_state.logged_in:
     st.title("🫀 CardioPred")
     st.subheader("Hospital Management Portal")
 
+   if not admin_exists():
+    login_tab, register_tab, admin_tab = st.tabs(
+        ["Login", "Patient Registration", "Admin Setup"]
+    )
+else:
     login_tab, register_tab = st.tabs(
         ["Login", "Patient Registration"]
     )
@@ -282,7 +293,7 @@ if not st.session_state.logged_in:
             else:
                 st.error("Invalid username, password or role.")
 
-    with register_tab:
+       with register_tab:
 
         with st.form("register_form"):
 
@@ -320,6 +331,54 @@ if not st.session_state.logged_in:
                     st.success(message)
                 else:
                     st.error(message)
+
+    # FIRST ADMIN SETUP
+    if not admin_exists():
+
+        with admin_tab:
+
+            st.subheader("Create First Admin Account")
+
+            with st.form("admin_setup_form"):
+
+                admin_username = st.text_input("Admin Username")
+                admin_password = st.text_input(
+                    "Admin Password", type="password"
+                )
+                confirm_admin_password = st.text_input(
+                    "Confirm Admin Password", type="password"
+                )
+                setup_key = st.text_input(
+                    "Admin Setup Key", type="password"
+                )
+
+                create_admin = st.form_submit_button("Create Admin")
+
+            if create_admin:
+
+                if not admin_username.strip() or not admin_password:
+                    st.error("Please fill all fields.")
+
+                elif len(admin_password) < 8:
+                    st.error("Password must contain at least 8 characters.")
+
+                elif admin_password != confirm_admin_password:
+                    st.error("Passwords do not match.")
+
+                else:
+                    correct_key = st.secrets.get("ADMIN_SETUP_KEY", "")
+
+                    success, message = create_admin_user(
+                        admin_username.strip(),
+                        admin_password,
+                        setup_key,
+                        correct_key
+                    )
+
+                    if success:
+                        st.success(message)
+                    else:
+                        st.error(message)
 
     st.stop()
 
