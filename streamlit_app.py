@@ -406,18 +406,18 @@ if page == "Home":
 
     with right:
 
-        st.markdown("""
-        <div class="panel">
-
-            <h3>📊 Model Analytics</h3>
-
-            <p>
+        st.markdown(
+    textwrap.dedent("""
+    <div class="panel">
+        <h3>📊 Model Analytics</h3>
+        <p>
             Explore the evaluation metrics and compare
             the two trained machine learning algorithms.
-            </p>
-
-        </div>
-        """, unsafe_allow_html=True)
+        </p>
+    </div>
+    """),
+    unsafe_allow_html=True
+)
 
         if st.button(
             "View Model Analytics",
