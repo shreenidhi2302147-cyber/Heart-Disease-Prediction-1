@@ -15,7 +15,6 @@ from database import (
     admin_exists,
     create_doctor_user
 )
-)
 
 from sklearn.metrics import (
     accuracy_score,
