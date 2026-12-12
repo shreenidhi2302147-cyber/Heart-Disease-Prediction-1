@@ -12,7 +12,9 @@ from database import (
     login_user,
     register_user,
     create_admin_user,
-    admin_exists
+    admin_exists,
+    create_doctor_user
+)
 )
 
 from sklearn.metrics import (
