@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import joblib
 import config
+import textwrap
 
 from io import StringIO
 from datetime import datetime
@@ -270,34 +271,31 @@ except Exception as exc:
 
 def hero(title, subtitle, tag="CARDIOPRED | HEART HEALTH"):
 
+    html = f"""
+    <div class="hero">
+        <div class="hero-tag">{tag}</div>
+        <div class="hero-title">{title}</div>
+        <div class="hero-sub">{subtitle}</div>
+    </div>
+    """
+
     st.markdown(
-        f"""
-        <div class="hero">
-
-            <div class="hero-tag">{tag}</div>
-
-            <div class="hero-title">{title}</div>
-
-            <div class="hero-sub">{subtitle}</div>
-
-        </div>
-        """,
+        textwrap.dedent(html),
         unsafe_allow_html=True
     )
 
 
 def stat_card(label, value):
 
+    html = f"""
+    <div class="stat-card">
+        <div class="stat-label">{label}</div>
+        <div class="stat-value">{value}</div>
+    </div>
+    """
+
     st.markdown(
-        f"""
-        <div class="stat-card">
-
-            <div class="stat-label">{label}</div>
-
-            <div class="stat-value">{value}</div>
-
-        </div>
-        """,
+        textwrap.dedent(html),
         unsafe_allow_html=True
     )
 
@@ -375,18 +373,18 @@ if page == "Home":
 
     with left:
 
-        st.markdown("""
-        <div class="panel">
-
-            <h3>🩺 Patient Assessment</h3>
-
-            <p>
+        st.markdown(
+    textwrap.dedent("""
+    <div class="panel">
+        <h3>🩺 Patient Assessment</h3>
+        <p>
             Enter clinical information through a simple
             step-by-step assessment.
-            </p>
-
-        </div>
-        """, unsafe_allow_html=True)
+        </p>
+    </div>
+    """),
+    unsafe_allow_html=True
+)
 
         if st.button(
             "Start Patient Assessment",
