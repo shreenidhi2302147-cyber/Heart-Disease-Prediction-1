@@ -261,6 +261,7 @@ def validate_fields(values):
     return all(value is not None for value in values)
 
 
+
 # =========================================================
 # SIDEBAR NAVIGATION
 # =========================================================
@@ -269,15 +270,23 @@ with st.sidebar:
     st.caption("CLINICAL DATA ANALYTICS")
     st.divider()
 
+    nav_options = [
+        "Home",
+        "Patient Assessment",
+        "Prediction Result",
+        "Model Analytics",
+        "About Project"
+    ]
+
+    requested_page = st.query_params.get("page", "Home")
+
+    if requested_page not in nav_options:
+        requested_page = "Home"
+
     page = st.radio(
         "MAIN MENU",
-        [
-            "Home",
-            "Patient Assessment",
-            "Model Analytics",
-            "About Project"
-        ],
-        key="main_navigation"
+        nav_options,
+        index=nav_options.index(requested_page)
     )
 
     st.divider()
