@@ -344,6 +344,7 @@ with st.sidebar:
     st.caption("2 ML Algorithms")
 
 
+
 # =========================================================
 # HOME PAGE
 # =========================================================
@@ -374,17 +375,17 @@ if page == "Home":
     with left:
 
         st.markdown(
-    textwrap.dedent("""
-    <div class="panel">
-        <h3>🩺 Patient Assessment</h3>
-        <p>
-            Enter clinical information through a simple
-            step-by-step assessment.
-        </p>
-    </div>
-    """),
-    unsafe_allow_html=True
-)
+            textwrap.dedent("""
+            <div class="panel">
+                <h3>🩺 Patient Assessment</h3>
+                <p>
+                    Enter clinical information through a simple
+                    step-by-step assessment.
+                </p>
+            </div>
+            """),
+            unsafe_allow_html=True
+        )
 
         if st.button(
             "Start Patient Assessment",
@@ -392,9 +393,7 @@ if page == "Home":
         ):
 
             st.session_state.assessment_step = 1
-
             st.session_state.prediction_result = None
-
             st.session_state.patient_values = None
 
             for key in SAVED_KEYS:
@@ -402,22 +401,20 @@ if page == "Home":
 
             go_to("Patient Assessment")
 
-            st.rerun()
-
     with right:
 
         st.markdown(
-    textwrap.dedent("""
-    <div class="panel">
-        <h3>📊 Model Analytics</h3>
-        <p>
-            Explore the evaluation metrics and compare
-            the two trained machine learning algorithms.
-        </p>
-    </div>
-    """),
-    unsafe_allow_html=True
-)
+            textwrap.dedent("""
+            <div class="panel">
+                <h3>📊 Model Analytics</h3>
+                <p>
+                    Explore the evaluation metrics and compare
+                    the two trained machine learning algorithms.
+                </p>
+            </div>
+            """),
+            unsafe_allow_html=True
+        )
 
         if st.button(
             "View Model Analytics",
@@ -426,45 +423,47 @@ if page == "Home":
 
             go_to("Model Analytics")
 
-            st.rerun()
-
     st.markdown("## Machine Learning Models")
 
-m1, m2 = st.columns(2)
+    m1, m2 = st.columns(2)
 
-with m1:
-    st.markdown(
-        textwrap.dedent("""
-        <div class="panel">
-            <h3>Logistic Regression</h3>
-            <p>
-                An interpretable classification baseline
-                using imputation and standard scaling.
-            </p>
-        </div>
-        """),
-        unsafe_allow_html=True
-    )
+    with m1:
 
-with m2:
-    st.markdown(
-        textwrap.dedent("""
-        <div class="panel">
-            <h3>Random Forest</h3>
-            <p>
-                An ensemble learning algorithm using
-                300 decision trees.
-            </p>
-        </div>
-        """),
-        unsafe_allow_html=True
-    )
+        st.markdown(
+            textwrap.dedent("""
+            <div class="panel">
+                <h3>Logistic Regression</h3>
+                <p>
+                    An interpretable classification baseline
+                    using imputation and standard scaling.
+                </p>
+            </div>
+            """),
+            unsafe_allow_html=True
+        )
+
+    with m2:
+
+        st.markdown(
+            textwrap.dedent("""
+            <div class="panel">
+                <h3>Random Forest</h3>
+                <p>
+                    An ensemble learning algorithm using
+                    300 decision trees.
+                </p>
+            </div>
+            """),
+            unsafe_allow_html=True
+        )
+
 
 # =========================================================
 # PATIENT ASSESSMENT
 # =========================================================
 
 elif page == "Patient Assessment":
+
 
     hero(
         "Patient Assessment",
