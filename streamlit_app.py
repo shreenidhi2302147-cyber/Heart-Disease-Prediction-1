@@ -7,7 +7,7 @@ import textwrap
 from io import StringIO
 from datetime import datetime
 from preprocessing import prepare_data
-from database import create_tables
+from database import create_tables, login_user, register_user
 
 from sklearn.metrics import (
     accuracy_score,
@@ -186,6 +186,19 @@ hr {
 </style>
 """, unsafe_allow_html=True)
 
+# =========================================================
+# USER AUTHENTICATION
+# =========================================================
+
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+
+if "user" not in st.session_state:
+    st.session_state.user = None
+
+if "auth_page" not in st.session_state:
+    st.session_state.auth_page = "Login"
+
 
 # =========================================================
 # SESSION STATE
@@ -312,6 +325,111 @@ def go_to(page_name):
     st.session_state.pending_navigation = page_name
     st.query_params["page"] = page_name
     st.rerun()
+
+# =========================================================
+# LOGIN AND REGISTRATION
+# =========================================================
+
+if not st.session_state.logged_in:
+
+    st.title("🫀 CardioPred")
+    st.subheader("Hospital Management Portal")
+    st.write("Please login to continue.")
+
+    login_tab, register_tab = st.tabs(
+        ["Login", "Patient Registration"]
+    )
+
+    with login_tab:
+
+        with st.form("login_form"):
+
+            username = st.text_input("Username")
+
+            password = st.text_input(
+                "Password",
+                type="password"
+            )
+
+            role = st.selectbox(
+                "Login As",
+                ["Patient", "Doctor", "Admin"]
+            )
+
+            login_button = st.form_submit_button(
+                "Login",
+                use_container_width=True
+            )
+
+        if login_button:
+
+            user = login_user(username, password, role)
+
+            if user:
+
+                st.session_state.logged_in = True
+                st.session_state.user = user
+
+                st.success("Login successful!")
+                st.rerun()
+
+            else:
+
+                st.error("Invalid username, password or role.")
+
+    with register_tab:
+
+        st.write("Create a new patient account.")
+
+        with st.form("register_form"):
+
+            new_username = st.text_input(
+                "Create Username"
+            )
+
+            new_password = st.text_input(
+                "Create Password",
+                type="password"
+            )
+
+            confirm_password = st.text_input(
+                "Confirm Password",
+                type="password"
+            )
+
+            register_button = st.form_submit_button(
+                "Register",
+                use_container_width=True
+            )
+
+        if register_button:
+
+            if not new_username.strip() or not new_password:
+
+                st.error("Please fill all fields.")
+
+            elif len(new_password) < 8:
+
+                st.error("Password must contain at least 8 characters.")
+
+            elif new_password != confirm_password:
+
+                st.error("Passwords do not match.")
+
+            else:
+
+                success, message = register_user(
+                    new_username.strip(),
+                    new_password,
+                    "Patient"
+                )
+
+                if success:
+                    st.success(message + " Please login.")
+                else:
+                    st.error(message)
+
+    st.stop()
 
 
 # =========================================================
