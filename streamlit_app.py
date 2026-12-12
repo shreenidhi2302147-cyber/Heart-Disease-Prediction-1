@@ -1165,6 +1165,7 @@ elif page == "Model Analytics":
         )
 
 
+
 # =========================================================
 # ABOUT PROJECT
 # =========================================================
@@ -1180,17 +1181,17 @@ elif page == "About Project":
     st.markdown("## Project Objective")
 
     st.markdown(
-    textwrap.dedent("""
-    <div class="panel">
-        <p>
-            To predict the presence or absence of a heart-disease
-            label using 13 clinical attributes and machine
-            learning algorithms.
-        </p>
-    </div>
-    """),
-    unsafe_allow_html=True
-)
+        textwrap.dedent("""
+        <div class="panel">
+            <p>
+                To predict the presence or absence of a heart-disease
+                label using 13 clinical attributes and machine
+                learning algorithms.
+            </p>
+        </div>
+        """),
+        unsafe_allow_html=True
+    )
 
     st.markdown("## Dataset Information")
 
@@ -1209,44 +1210,44 @@ elif page == "About Project":
 
     m1, m2 = st.columns(2)
 
-with m1:
-    st.markdown(
-        textwrap.dedent("""
-        <div class="panel">
-            <h3>Logistic Regression</h3>
-            <p>Uses imputation and standard scaling.</p>
-            <p>Acts as an interpretable classification baseline.</p>
-        </div>
-        """),
-        unsafe_allow_html=True
-    )
+    with m1:
+        st.markdown(
+            textwrap.dedent("""
+            <div class="panel">
+                <h3>Logistic Regression</h3>
+                <p>Uses imputation and standard scaling.</p>
+                <p>Acts as an interpretable classification baseline.</p>
+            </div>
+            """),
+            unsafe_allow_html=True
+        )
 
-with m2:
-    st.markdown(
-        textwrap.dedent("""
-        <div class="panel">
-            <h3>Random Forest</h3>
-            <p>Uses an ensemble of 300 decision trees.</p>
-            <p>Captures non-linear feature interactions.</p>
-        </div>
-        """),
-        unsafe_allow_html=True
-    )
+    with m2:
+        st.markdown(
+            textwrap.dedent("""
+            <div class="panel">
+                <h3>Random Forest</h3>
+                <p>Uses an ensemble of 300 decision trees.</p>
+                <p>Captures non-linear feature interactions.</p>
+            </div>
+            """),
+            unsafe_allow_html=True
+        )
 
     st.markdown("## Preprocessing")
 
-    sst.markdown(
-    textwrap.dedent("""
-    <div class="panel">
-        <p>• Missing-value handling inside model pipelines</p>
-        <p>• Data validation</p>
-        <p>• Duplicate checking</p>
-        <p>• Feature and target separation</p>
-        <p>• Stratified 80/20 train-test split</p>
-    </div>
-    """),
-    unsafe_allow_html=True
-)
+    st.markdown(
+        textwrap.dedent("""
+        <div class="panel">
+            <p>• Missing-value handling inside model pipelines</p>
+            <p>• Data validation</p>
+            <p>• Duplicate checking</p>
+            <p>• Feature and target separation</p>
+            <p>• Stratified 80/20 train-test split</p>
+        </div>
+        """),
+        unsafe_allow_html=True
+    )
 
     st.markdown("## Evaluation Metrics")
 
