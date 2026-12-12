@@ -143,3 +143,48 @@ def login_user(username, password, role):
         }
 
     return None
+
+def admin_exists():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT COUNT(*) FROM users WHERE role = ?",
+        ("Admin",)
+    )
+
+    count = cursor.fetchone()[0]
+    conn.close()
+
+    return count > 0
+
+
+def create_admin_user(username, password, setup_key, correct_setup_key):
+    if not setup_key or setup_key != correct_setup_key:
+        return False, "Invalid admin setup key."
+
+    if admin_exists():
+        return False, "Admin account already exists."
+
+    if not username or not password:
+        return False, "Username and password are required."
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+        hashed_password = hash_password(password)
+
+        cursor.execute(
+            "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
+            (username, hashed_password, "Admin")
+        )
+
+        conn.commit()
+        return True, "Admin account created successfully!"
+
+    except sqlite3.IntegrityError:
+        return False, "Username already exists."
+
+    finally:
+        conn.close()
