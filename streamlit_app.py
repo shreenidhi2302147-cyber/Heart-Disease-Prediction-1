@@ -308,9 +308,9 @@ def validate_fields(values):
 
 
 def go_to(page_name):
-
-    st.session_state.main_navigation = page_name
+    st.session_state.pending_navigation = page_name
     st.query_params["page"] = page_name
+    st.rerun()
 
 
 # =========================================================
@@ -324,6 +324,10 @@ with st.sidebar:
     st.caption("CLINICAL DATA ANALYTICS")
 
     st.divider()
+    
+    if "pending_navigation" in st.session_state:
+        st.session_state.main_navigation = st.session_state.pending_navigation
+        del st.session_state.pending_navigation
 
     page = st.radio(
         "MAIN MENU",
