@@ -900,8 +900,6 @@ elif page == "Patient Assessment":
 
                 go_to("Prediction Result")
 
-                st.rerun()
-
 
 # =========================================================
 # PREDICTION RESULT DASHBOARD
