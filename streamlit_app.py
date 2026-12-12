@@ -7,6 +7,7 @@ import textwrap
 from io import StringIO
 from datetime import datetime
 from preprocessing import prepare_data
+from database import create_tables
 
 from sklearn.metrics import (
     accuracy_score,
@@ -26,6 +27,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+# Initialize SQLite database
+create_tables()
 
 # =========================================================
 # WHITE & TEAL THEME
