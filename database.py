@@ -34,6 +34,7 @@ def verify_password(password, stored_password):
         )
 
         return new_hash.hex() == hashed_hex
+
     except ValueError:
         return False
 
@@ -101,6 +102,7 @@ def create_tables():
     conn.commit()
     conn.close()
 
+
 def register_user(username, password, role):
     conn = get_connection()
     cursor = conn.cursor()
@@ -143,6 +145,7 @@ def login_user(username, password, role):
         }
 
     return None
+
 
 def admin_exists():
     conn = get_connection()
@@ -188,7 +191,9 @@ def create_admin_user(username, password, setup_key, correct_setup_key):
 
     finally:
         conn.close()
-        def create_doctor_user(username, password):
+
+
+def create_doctor_user(username, password):
     if not username or not password:
         return False, "Username and password are required."
 
